@@ -5,7 +5,25 @@ import java.util.ArrayList;
 public class Trolley {
 
     private ArrayList<Product> products = new ArrayList<>();
+    public int size(){
+        return products.size(); //returns the number of products lines in the trolley
+    }
 
+    public int totalItems(){
+        int total = 0;
+        for (Product p: products){
+            total += p.getOrderedQuantity();
+        }
+        return total; //returns the total quantity of items in the trolley
+    }
+
+    public boolean contains(String productId) {
+        for (Product p : products) {
+            if (p.getProductId().equals(productId)) {
+                return true; //returns true if ID is already in trolley
+            }
+        }
+        return false;}
     /**
      * Adds a product to the trolley.
      * Currently the product is simply appended to the end of the list.
