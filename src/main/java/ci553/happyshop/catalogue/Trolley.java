@@ -83,13 +83,7 @@ public class Trolley {
      * }
      */
     public void addProduct(Product product) {
-        Product existing = findById(product.getProductId());//check if product is in trolley
-        if (existing != null) {
-            existing.setOrderedQuantity(existing.getOrderedQuantity() + product.getOrderedQuantity());
-        } else {
-            products.add(product);//if it exists add to count otherwise add to trolley.
-        }
-        Collections.sort(products);
+        products.add(product);
     }
 
     public ArrayList<Product> getProducts() {
