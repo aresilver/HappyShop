@@ -1,10 +1,12 @@
 package ci553.happyshop.catalogue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class Trolley {
 
     private ArrayList<Product> products = new ArrayList<>();
+
     public int size(){
         return products.size(); //returns the number of products lines in the trolley
     }
@@ -16,14 +18,18 @@ public class Trolley {
         }
         return total; //returns the total quantity of items in the trolley
     }
-
-    public boolean contains(String productId) {
+    public Product findById(String productId) {
         for (Product p : products) {
             if (p.getProductId().equals(productId)) {
-                return true; //returns true if ID is already in trolley
+                return p; // found it — hand back the actual product
             }
         }
-        return false;}
+        return null; // looked everywhere — not here
+    }
+
+    public boolean contains(String productId){
+        return findById(productId) != null; //found something = not null
+    }
     /**
      * Adds a product to the trolley.
      * Currently the product is simply appended to the end of the list.
@@ -77,7 +83,13 @@ public class Trolley {
      * }
      */
     public void addProduct(Product product) {
-        products.add(product); // product is appended to the end of the trolley
+        Product existing = findById(product.getProductId());//check if product is in trolley
+        if (existing != null) {
+            existing.setOrderedQuantity(existing.getOrderedQuantity() + product.getOrderedQuantity());
+        } else {
+            products.add(product);//if it exists add to count otherwise add to trolley.
+        }
+        Collections.sort(products);
     }
 
     public ArrayList<Product> getProducts() {
