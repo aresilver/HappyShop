@@ -7,7 +7,8 @@ public class OrganisedTrolley extends Trolley {
     public void addProduct(Product product) {
         Product existing = findById(product.getProductId());
         if (existing != null) {
-            existing.setOrderedQuantity(existing.getOrderedQuantity() + product.getOrderedQuantity());
+            int wanted = existing.getOrderedQuantity() + product.getOrderedQuantity();
+            existing.setOrderedQuantity(Math.min(wanted, product.getStockQuantity()));
         } else {
             super.addProduct(new Product(
                     product.getProductId(), product.getProductDescription(),

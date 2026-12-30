@@ -46,6 +46,7 @@ public class CustomerView  {
     private ImageView ivProduct; //image area in searchPage
     private Label lbProductText;//product text info in searchPage
     private ListView<Product> lvTrolley; //trolley page: one selectable/interactive row per product line
+    private Label lbTrolleyTotal; //running item count and price total on the trolley page
     private TextArea taReceipt;//in receipt page
     private ListView<Product> lvResults; //resultList
 
@@ -145,6 +146,13 @@ public class CustomerView  {
 
     public void showTrolley(ArrayList<Product> products) {
         lvTrolley.getItems().setAll(products);
+        int items = 0;
+        double total = 0;
+        for (Product p : products) {
+            items += p.getOrderedQuantity();
+            total += p.getUnitPrice() * p.getOrderedQuantity();
+        }
+        lbTrolleyTotal.setText(items + " item(s)    Total: £" + String.format("%.2f", total));
     }
 
     private VBox CreateTrolleyPage() {
@@ -159,12 +167,12 @@ public class CustomerView  {
             private final Button btnPlus   = new Button("+");
             private final Button btnRemove = new Button("Remove");
             private final Label  lbLine    = new Label();
-            private final Region spacer    = new Region();          // pushes buttons to the right
-            private final HBox   box       = new HBox(8, lbLine, spacer, btnMinus, btnPlus, btnRemove);
+            private final HBox   box       = new HBox(8, lbLine, btnMinus, btnPlus, btnRemove);
 
             {   // instance initialiser: runs ONCE per cell, wires the buttons up
                 box.setAlignment(Pos.CENTER_LEFT);
-                HBox.setHgrow(spacer, Priority.ALWAYS);
+                lbLine.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(lbLine, Priority.ALWAYS);  // label absorbs slack + ellipsizes; buttons stay visible
                 btnMinus.setOnAction(e  -> cusController.doAction("Decrease", getItem().getProductId()));
                 btnPlus.setOnAction(e   -> cusController.doAction("Increase", getItem().getProductId()));
                 btnRemove.setOnAction(e -> cusController.doAction("Remove",   getItem().getProductId()));
@@ -192,11 +200,14 @@ public class CustomerView  {
         btnCheckout.setOnAction(this::buttonClicked);
         btnCheckout.setStyle(UIStyle.greenFillBtnStyle);
 
+        lbTrolleyTotal = new Label("0 item(s)    Total: £0.00");
+        lbTrolleyTotal.setStyle(UIStyle.labelStyle);
+
         HBox hbBtns = new HBox(10, btnCancel, btnCheckout);
         hbBtns.setStyle("-fx-padding: 15px;");
         hbBtns.setAlignment(Pos.CENTER);
 
-        vbTrolleyPage = new VBox(15, laPageTitle, lvTrolley, hbBtns);
+        vbTrolleyPage = new VBox(15, laPageTitle, lvTrolley, lbTrolleyTotal, hbBtns);
         vbTrolleyPage.setPrefWidth(COLUMN_WIDTH);
         vbTrolleyPage.setAlignment(Pos.TOP_CENTER);
         vbTrolleyPage.setStyle("-fx-padding: 15px;");

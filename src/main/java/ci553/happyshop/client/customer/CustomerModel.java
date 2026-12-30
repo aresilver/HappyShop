@@ -53,10 +53,13 @@ public class CustomerModel {
         if(!productId.isEmpty()){
             Product found = databaseRW.searchProductById(productId);
             applySearchResult(productId, found);          // ← decision logic extracted
+        } else if (!cusView.tfKeyword.getText().trim().isEmpty()){
+            searchByKeyword();     // ID box empty but a keyword is typed -> keyword search
+            return;                // searchByKeyword runs its own updateView()
         } else {
             searchResult = null;
-            searchResultProductText = "Please type ProductID";
-            System.out.println("Please type ProductID.");
+            searchResultProductText = "Please type a product ID or keyword";
+            System.out.println("Please type a product ID or keyword.");
         }
         updateView();
     }
@@ -66,6 +69,13 @@ public class CustomerModel {
         if (!keyword.isEmpty()) {
             ArrayList<Product> results = databaseRW.searchProductByKeyword(keyword);
             cusView.showResults(results);
+            if (results.isEmpty()) {
+                searchResult = null;
+                searchResultProductText = "No products matched \"" + keyword + "\"";
+            } else {
+                searchResultProductText = results.size() + " product(s) found - select one from the list";
+            }
+            updateView();
         }
     }
 
@@ -174,7 +184,7 @@ public class CustomerModel {
             }
         }
         else{
-            trolleyContentsText = "Your trolley is empty";
+            searchResultProductText = "Your trolley is empty";
             System.out.println("Your trolley is empty");
         }
         updateView();
